@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pekelné losování – PekloOnline.cz</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #7f1d1d, #020617);
+      color: #f9fafb;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      padding: 16px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.7rem;
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.85rem;
+      opacity: 0.85;
+      margin-bottom: 1rem;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.98);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at top, rgba(248, 113, 113, 0.16), transparent),
+        radial-gradient(circle at bottom, rgba(248, 113, 113, 0.1), transparent);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .file-label {
+      display: block;
+      position: relative;
+      overflow: hidden;
+      border-radius: 999px;
+      border: 1px dashed rgba(248, 113, 113, 0.9);
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .file-label span {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .file-label input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    #status {
+      font-size: 0.9rem;
+      opacity: 0.95;
+      margin-bottom: 12px;
+      min-height: 1.2em;
+    }
+
+    #drawBtn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: 4px;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #f97316, #dc2626, #7f1d1d);
+      color: white;
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.9);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.1s,
+        filter 0.15s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    #drawBtn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+      filter: grayscale(0.4);
+    }
+
+    #drawBtn:not(:disabled):active {
+      transform: scale(0.97);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    #drawBtn:not(:disabled):hover {
+      filter: brightness(1.08);
+    }
+
+    .winner-card {
+      margin-top: 8px;
+      padding: 16px;
+      border-radius: 18px;
+      background: radial-gradient(circle at top, #22c55e22, #020617);
+      border: 1px solid rgba(249, 115, 22, 0.85);
+      box-shadow: 0 10px 25px rgba(249, 115, 22, 0.6);
+      text-align: center;
+    }
+
+    .winner-label {
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 0.7rem;
+      opacity: 0.8;
+      margin-bottom: 6px;
+    }
+
+    .winner-name {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .winner-order,
+    .winner-amount {
+      font-size: 0.95rem;
+      opacity: 0.95;
+      margin: 2px 0;
+    }
+
+    .sparkle {
+      display: inline-block;
+      animation: sparkle 1.2s ease-in-out infinite;
+    }
+
+    .sparkle:nth-child(1) {
+      animation-delay: -0.2s;
+    }
+    .sparkle:nth-child(3) {
+      animation-delay: 0.2s;
+    }
+
+    @keyframes sparkle {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.25);
+        opacity: 0.5;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .small-note {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      opacity: 0.75;
+      text-align: center;
+    }
+
+    .small-note span {
+      opacity: 0.9;
+    }
+
+    @media (max-width: 380px) {
+      h1 {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <div class="card-inner">
+        <h1>PEKELNÉ LOSOVÁNÍ</h1>
+        <div class="subtitle">Luciferův klobouk: z objednávek vyletí jeden šťastlivec 🔥</div>
+
+        <label class="file-label">
+          <input type="file" id="csvFile" accept=".csv,text/csv" />
+          <span>
+            <span>📂 Nahrát CSV soubor s objednávkami</span>
+          </span>
+        </label>
+
+        <div id="status">Zatím není nahrán žádný soubor.</div>
+
+        <button id="drawBtn" disabled>
+          🔥 PEKELNĚ LOSOVAT
+        </button>
+
+        <div class="winner-card" id="winnerCard" hidden>
+          <div class="winner-label">
+            <span class="sparkle">★</span> PEKELNÝ VÝHERCE
+            <span class="sparkle">★</span>
+          </div>
+          <div class="winner-name" id="winnerName">—</div>
+          <div class="winner-order" id="winnerOrder">Objednávka: —</div>
+          <div class="winner-amount" id="winnerAmount">Částka: —</div>
+        </div>
+
+        <div class="small-note">
+          <span>CSV ve tvaru: číslo objednávky; jméno; částka<br />(první řádek může být hlavička).</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("csvFile");
+    const statusEl = document.getElementById("status");
+    const drawBtn = document.getElementById("drawBtn");
+    const winnerCard = document.getElementById("winnerCard");
+    const winnerNameEl = document.getElementById("winnerName");
+    const winnerOrderEl = document.getElementById("winnerOrder");
+    const winnerAmountEl = document.getElementById("winnerAmount");
+
+    let entries = [];
+    let isDrawing = false;
+
+    fileInput.addEventListener("change", handleFileSelect);
+    drawBtn.addEventListener("click", startDraw);
+
+    async function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        entries = parseCSV(text);
+
+        if (!entries.length) {
+          statusEl.textContent =
+            "Nepodařilo se načíst žádné záznamy. Lucifer radí: zkontroluj formát CSV.";
+          drawBtn.disabled = true;
+        } else {
+          statusEl.textContent = `Do pekelného osudí přidáno ${entries.length} objednávek.`;
+          drawBtn.disabled = false;
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Chyba při čtení souboru. Lucifer se v tom nevyzná.";
+        drawBtn.disabled = true;
+      }
+    }
+
+    function parseCSV(text) {
+      // Odstranění prázdných řádků
+      const lines = text
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+      if (!lines.length) return [];
+
+      // Detekce oddělovače – nejdřív zkus ;
+      let delimiter = ";";
+      if (lines[0].includes(",") && !lines[0].includes(";")) {
+        delimiter = ",";
+      }
+
+      const rows = lines.map((line) =>
+        line.split(delimiter).map((cell) => cell.trim())
+      );
+
+      // Pokus o detekci hlavičky – jestli první sloupec není číslo
+      let startIndex = 0;
+      const firstCell = rows[0][0] || "";
+      if (isNaN(Number(firstCell)) && firstCell !== "") {
+        startIndex = 1;
+      }
+
+      const result = [];
+      for (let i = startIndex; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row.length) continue;
+
+        const order = row[0] || "";
+        const name = row[1] || "";
+        const amount = row[2] || "";
+
+        if (!order && !name) continue;
+
+        result.push({ order, name, amount });
+      }
+
+      return result;
+    }
+
+    function startDraw() {
+      if (!entries.length || isDrawing) return;
+      isDrawing = true;
+      drawBtn.disabled = true;
+      statusEl.textContent = "Lucifer míchá kotel…";
+
+      winnerCard.hidden = false;
+
+      const totalSteps = 35; // kolikrát "problikne" náhodný záznam
+      let step = 0;
+
+      function spin() {
+        // náhodný záznam pro animaci
+        const randomEntry =
+          entries[Math.floor(Math.random() * entries.length)];
+        updateWinnerUI(randomEntry);
+
+        step++;
+        if (step <= totalSteps) {
+          // postupné zpomalování
+          const progress = step / totalSteps; // 0–1
+          const delay = 40 + progress * 120; // od 40 ms po cca 160 ms
+          setTimeout(spin, delay);
+        } else {
+          // finální výherce
+          const winner =
+            entries[Math.floor(Math.random() * entries.length)];
+          updateWinnerUI(winner);
+          statusEl.textContent = "Máme pekelného výherce! 😈";
+
+          // krátká pauza, pak znovu povolit tlačítko
+          setTimeout(() => {
+            drawBtn.disabled = false;
+            isDrawing = false;
+          }, 500);
+        }
+      }
+
+      spin();
+    }
+
+    function updateWinnerUI(entry) {
+      winnerNameEl.textContent = entry.name || "Neznámé jméno";
+      winnerOrderEl.textContent = `Objednávka: ${
+        entry.order || "—"
+      }`;
+      winnerAmountEl.textContent = `Částka: ${
+        entry.amount || "—"
+      }`;
+    }
+  </script>
+</body>
+</html>
